@@ -1,0 +1,17 @@
+# 构建产物
+build/
+compile_commands.json
+
+# 编辑器
+.vscode/
+
+# 目标文件
+*.o
+*.out
+*.a
+
+# 数据文件（测试产生的 SSTable / WAL）
+/data/
+*.sst
+*.wal
+*.log
