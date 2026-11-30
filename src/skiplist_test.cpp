@@ -29,17 +29,27 @@ int main() {
 
         std::cout << "size = " << sl.size() << "   level = " << sl.level() << "\n";
 
-        auto check = [&](const char* k, int expected) {
+        // 存在的 key：期望查到且值相等
+        auto check_found = [&](const char* k, int expected) {
             const int* v = sl.get(k);
             std::cout << "  get(\"" << k << "\") = "
                       << (v ? std::to_string(*v) : "nullptr")
-                      << (v && *v == expected ? "   ✓" : "   ✗") << "\n";
+                      << ((v != nullptr && *v == expected) ? "   ✓" : "   ✗") << "\n";
         };
-        check("apple", 1);
-        check("banana", 2);
-        check("cherry", 3);
-        check("date", 4);
-        check("eggplant", 0);          // 不存在 → 期望 nullptr
+        // 不存在的 key：期望返回 nullptr
+        auto check_missing = [&](const char* k) {
+            const int* v = sl.get(k);
+            std::cout << "  get(\"" << k << "\") = "
+                      << (v ? std::to_string(*v) : "nullptr")
+                      << ((v == nullptr) ? "   ✓（不存在，符合预期）" : "   ✗ 不该存在")
+                      << "\n";
+        };
+
+        check_found("apple", 1);
+        check_found("banana", 2);
+        check_found("cherry", 3);
+        check_found("date", 4);
+        check_missing("eggplant");
 
         std::cout << "  contains(\"apple\") = "
                   << (sl.contains("apple") ? "true" : "false") << "\n";

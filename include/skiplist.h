@@ -82,8 +82,27 @@ public:
     // ───────────────────────────────────────────────────────────
     void put(const Key& key, const Value& value) {
         // TODO
-        (void)key;
-        (void)value;
+      std::vector<Node*> prev;
+      Node* found=find_greater_or_equal(key,&prev);
+      if(found!=nullptr&&found->key==key){
+        found->value=value;
+        return;
+      }
+      else{
+        int lv=random_level();
+        if(lv>current_level_){
+            for(int i=current_level_;i<lv;i++){
+                prev[i]=head_;
+            }
+            current_level_=lv;
+        }
+        Node* node=new Node(key,value,lv);
+        for(int i=0;i<lv;i++){
+            node->next[i]=prev[i]->next[i];
+            prev[i]->next[i]=node;
+        }
+        ++size_;
+      }
     }
 
     // ───────────────────────────────────────────────────────────
@@ -95,7 +114,10 @@ public:
     // ───────────────────────────────────────────────────────────
     const Value* get(const Key& key) const {
         // TODO
-        (void)key;
+        Node* found=find_greater_or_equal(key,nullptr);
+        if(found&&found->key==key){
+            return &(found->value);
+        }
         return nullptr;
     }
 
@@ -135,20 +157,24 @@ private:
     // 返回第 0 层上【第一个 key >= 目标】的节点。
     // 如果传了 prev，则 prev[i] = 第 i 层上"最后一个 key < 目标"的节点
     //                        （也就是第 i 层插入位置的前驱）
-    Node* find_greater_or_equal(const Key& key, std::vector<Node*>* prev) const {
-        std::vector<Node*> p(static_cast<std::size_t>(max_level_), nullptr);
+   Node* find_greater_or_equal(const Key& key, std::vector<Node*>* prev) const {
+    Node* cur = head_;
 
-        Node* cur = head_;
-        for (int i = max_level_ - 1; i >= 0; --i) {
-            while (cur->next[i] != nullptr && cur->next[i]->key < key) {
-                cur = cur->next[i];
-            }
-            p[static_cast<std::size_t>(i)] = cur;
-        }
-
-        if (prev != nullptr) *prev = p;
-        return cur->next[0];
+    // ★ 关键改动：只有传了 prev 才准备它
+    if (prev != nullptr) {
+        prev->assign(static_cast<std::size_t>(max_level_), nullptr);
     }
+
+    for (int i = max_level_ - 1; i >= 0; --i) {
+        while (cur->next[i] != nullptr && cur->next[i]->key < key) {
+            cur = cur->next[i];
+        }
+        if (prev != nullptr) {
+            (*prev)[static_cast<std::size_t>(i)] = cur;
+        }
+    }
+    return cur->next[0];
+}
 
     Node*       head_;          // 哨兵头节点，本身不存有效数据
     int         max_level_;
